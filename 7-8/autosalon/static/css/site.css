@@ -1,0 +1,79 @@
+/* Собственные стили поверх Bootstrap 5.
+   Здесь же — кастомные анимации и оформление карточек (ПЗ № 7-8, часть 2). */
+
+:root {
+    --brand-dark: #101828;
+    --brand-accent: #e63946;
+}
+
+body {
+    background-color: #f5f6f8;
+    font-family: "Segoe UI", "Inter", system-ui, -apple-system, sans-serif;
+}
+
+.navbar-brand {
+    font-weight: 700;
+    letter-spacing: .3px;
+}
+
+/* Карточки товаров: подъём и тень при наведении */
+.car-card {
+    transition: transform .18s ease, box-shadow .18s ease;
+    border: 1px solid rgba(16, 24, 40, .08);
+}
+.car-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 22px rgba(16, 24, 40, .12);
+}
+
+/* Заглушка вместо фотографии автомобиля */
+.car-photo {
+    height: 168px;
+    background: linear-gradient(135deg, #1f2937 0%, #374151 55%, #6b7280 100%);
+    color: #e5e7eb;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.6rem;
+}
+
+/* Hero-блок главной страницы */
+.hero {
+    background: linear-gradient(120deg, #0f172a 0%, #1e293b 60%, #334155 100%);
+    color: #f8fafc;
+    border-radius: 1rem;
+    padding: 3rem 2rem;
+}
+.hero .lead { color: #cbd5e1; }
+
+/* KPI-плитки */
+.kpi-card {
+    border: 0;
+    box-shadow: 0 4px 14px rgba(16, 24, 40, .07);
+}
+.kpi-value { font-size: 2rem; font-weight: 700; line-height: 1.1; }
+
+/* Таблица характеристик без лишних рамок */
+.spec-table th {
+    width: 42%;
+    color: #6b7280;
+    font-weight: 500;
+}
+
+/* Мягкий акцентный бейдж */
+.badge-soft {
+    background: rgba(230, 57, 70, .12);
+    color: #b4232f;
+}
+
+/* Плавное появление контента (дополнительное задание: CSS-анимации) */
+@keyframes fade-up {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+.fade-up { animation: fade-up .45s ease both; }
+
+@media (max-width: 575.98px) {
+    .hero { padding: 2rem 1.25rem; }
+    .kpi-value { font-size: 1.5rem; }
+}

@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+{% load auto_tags %}
+
+{% block title %}Главная — Автосалон «Драйв Моторс»{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    <!-- Hero -->
+    <section class="hero fade-up mb-4">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-8">
+                <span class="badge badge-soft mb-2">Вариант № 2 · Автосалон</span>
+                <h1 class="display-5 fw-bold mb-3">Автомобиль мечты — в наличии</h1>
+                <p class="lead mb-4">
+                    Каталог проверенных автомобилей, честные характеристики и оформление
+                    продажи за пару минут. Учебный проект на Django: модели, ORM,
+                    маршрутизация и представления.
+                </p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{% url 'cars:car_list' %}" class="btn btn-danger btn-lg">
+                        <i class="bi bi-list-ul"></i> Смотреть каталог
+                    </a>
+                    <a href="{% url 'cars:sale_create' %}" class="btn btn-outline-light btn-lg">
+                        <i class="bi bi-cash-coin"></i> Оформить продажу
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-4 text-center">
+                <i class="bi bi-car-front-fill" style="font-size: 9rem; opacity: .85;"></i>
+            </div>
+        </div>
+    </section>
+
+    <!-- KPI -->
+    <section class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+            <div class="card kpi-card h-100">
+                <div class="card-body text-center">
+                    <i class="bi bi-car-front text-primary fs-3"></i>
+                    <div class="kpi-value">{{ kpi.total }}</div>
+                    <div class="text-muted small">всего автомобилей</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card kpi-card h-100">
+                <div class="card-body text-center">
+                    <i class="bi bi-check-circle text-success fs-3"></i>
+                    <div class="kpi-value">{{ kpi.in_stock }}</div>
+                    <div class="text-muted small">в наличии</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card kpi-card h-100">
+                <div class="card-body text-center">
+                    <i class="bi bi-bag-check text-warning fs-3"></i>
+                    <div class="kpi-value">{{ kpi.sold }}</div>
+                    <div class="text-muted small">продано</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card kpi-card h-100">
+                <div class="card-body text-center">
+                    <i class="bi bi-award text-danger fs-3"></i>
+                    <div class="kpi-value">{{ kpi.brands }}</div>
+                    <div class="text-muted small">марок в каталоге</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+
+            <!-- Карусель новинок: Bootstrap Carousel (дополнительное задание) -->
+            <section class="mb-4">
+                <h2 class="h4 mb-3"><i class="bi bi-stars"></i> Новинки каталога</h2>
+                {% if latest_cars %}
+                    <div id="newCarsCarousel" class="carousel slide shadow-sm rounded overflow-hidden"
+                         data-bs-ride="carousel">
+                        <div class="carousel-inner">
+                            {% for car in latest_cars %}
+                                <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                                    <div class="car-photo" style="height: 260px;">
+                                        <i class="bi bi-car-front-fill"></i>
+                                    </div>
+                                    <div class="carousel-caption text-start bg-dark bg-opacity-75 rounded p-3">
+                                        <h5 class="mb-1">{{ car.brand.name }} {{ car.model }}, {{ car.year }}</h5>
+                                        <p class="mb-2 small">
+                                            {{ car.color }} · {{ car.mileage|mileage_label }} ·
+                                            <strong>{{ car.price|currency }}</strong>
+                                        </p>
+                                        <a href="{% url 'cars:car_detail' car.pk %}" class="btn btn-sm btn-danger">
+                                            Подробнее <i class="bi bi-arrow-right"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                        <button class="carousel-control-prev" type="button" data-bs-target="#newCarsCarousel"
+                                data-bs-slide="prev">
+                            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                            <span class="visually-hidden">Назад</span>
+                        </button>
+                        <button class="carousel-control-next" type="button" data-bs-target="#newCarsCarousel"
+                                data-bs-slide="next">
+                            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                            <span class="visually-hidden">Вперёд</span>
+                        </button>
+                    </div>
+                {% else %}
+                    <div class="alert alert-info mb-0">Пока нет автомобилей в наличии.</div>
+                {% endif %}
+            </section>
+
+            <!-- Марки -->
+            <section class="mb-4">
+                <h2 class="h4 mb-3"><i class="bi bi-collection"></i> Марки</h2>
+                <div class="d-flex flex-wrap gap-2">
+                    {% for brand in brands %}
+                        <a href="{% url 'cars:car_list' %}?brand={{ brand.pk }}"
+                           class="btn btn-light border">
+                            {{ brand.name }}
+                            <span class="badge text-bg-secondary ms-1">{{ brand.cars_count }}</span>
+                        </a>
+                    {% empty %}
+                        <span class="text-muted">Марки ещё не добавлены.</span>
+                    {% endfor %}
+                </div>
+            </section>
+        </div>
+
+        <!-- Правая колонка: теги шаблонов -->
+        <aside class="col-lg-4">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white fw-semibold">
+                    <i class="bi bi-graph-up"></i> Сводка
+                </div>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>Автомобилей в базе</span>
+                        <span class="badge text-bg-primary">{% total_cars %}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>Оформлено продаж</span>
+                        <span class="badge text-bg-success">{% total_sales %}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>Марок</span>
+                        <span class="badge text-bg-secondary">{% total_brands %}</span>
+                    </li>
+                </ul>
+                <div class="card-body">
+                    <a href="{% url 'core:stats' %}" class="btn btn-outline-primary w-100">
+                        Подробная статистика <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+
+            {% show_popular_cars 4 %}
+        </aside>
+    </div>
+</div>
+{% endblock %}

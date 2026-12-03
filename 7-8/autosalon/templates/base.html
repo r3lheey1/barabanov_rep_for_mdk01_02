@@ -1,0 +1,127 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Автосалон «Драйв Моторс» — каталог автомобилей, оформление продаж, статистика.">
+    <title>{% block title %}Автосалон «Драйв Моторс»{% endblock %}</title>
+
+    <!-- Bootstrap 5 (локальная копия, работает без интернета) -->
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap/css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/site.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+<!-- Шапка: адаптивный navbar с иконками -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top shadow-sm">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'core:home' %}">
+            <i class="bi bi-car-front-fill fs-4"></i>
+            <span>Драйв&nbsp;Моторс</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false"
+                aria-label="Переключить навигацию">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mainNav">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.app_name == 'core' and request.resolver_match.url_name == 'home' %}active{% endif %}"
+                       href="{% url 'core:home' %}">
+                        <i class="bi bi-house-door"></i> Главная
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'car_list' %}active{% endif %}"
+                       href="{% url 'cars:car_list' %}">
+                        <i class="bi bi-list-ul"></i> Каталог
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'sale_create' %}active{% endif %}"
+                       href="{% url 'cars:sale_create' %}">
+                        <i class="bi bi-cash-coin"></i> Оформить продажу
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'stats' %}active{% endif %}"
+                       href="{% url 'core:stats' %}">
+                        <i class="bi bi-graph-up-arrow"></i> Статистика
+                    </a>
+                </li>
+            </ul>
+            <a class="btn btn-outline-light btn-sm" href="/admin/">
+                <i class="bi bi-person-lock"></i> Админка
+            </a>
+        </div>
+    </div>
+</nav>
+
+<!-- Хлебные крошки -->
+{% block breadcrumbs %}{% endblock %}
+
+<main class="flex-grow-1">
+    {% block content %}{% endblock %}
+</main>
+
+<!-- Подвал -->
+<footer class="bg-dark text-light pt-4 pb-3 mt-5">
+    <div class="container">
+        <div class="row gy-3">
+            <div class="col-md-5">
+                <h5 class="mb-2"><i class="bi bi-car-front-fill"></i> Драйв Моторс</h5>
+                <p class="text-secondary small mb-1">
+                    Учебный проект по ПЗ № 5-8: Django, ORM, маршрутизация,
+                    представления и Bootstrap.
+                </p>
+                <p class="text-secondary small mb-0">Вариант № 2 — «Автосалон».</p>
+            </div>
+            <div class="col-md-3">
+                <h6 class="text-uppercase text-secondary small">Разделы</h6>
+                <ul class="list-unstyled small mb-0">
+                    <li><a class="link-light text-decoration-none" href="{% url 'cars:car_list' %}">Каталог</a></li>
+                    <li><a class="link-light text-decoration-none" href="{% url 'cars:sale_create' %}">Оформление продажи</a></li>
+                    <li><a class="link-light text-decoration-none" href="{% url 'core:stats' %}">Статистика</a></li>
+                </ul>
+            </div>
+            <div class="col-md-4">
+                <h6 class="text-uppercase text-secondary small">Контакты</h6>
+                <p class="small mb-1"><i class="bi bi-geo-alt"></i> г. Красноярск, ул. Автомобильная, 1</p>
+                <p class="small mb-1"><i class="bi bi-telephone"></i> +7 (391) 000-00-00</p>
+                <p class="small mb-0"><i class="bi bi-envelope"></i> info@drive-motors.local</p>
+            </div>
+        </div>
+        <hr class="border-secondary">
+        <p class="text-center text-secondary small mb-0">© 2026 Автосалон «Драйв Моторс». Учебный проект.</p>
+    </div>
+</footer>
+
+<!-- Toast-уведомления (сообщения Django) -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+    {% for message in messages %}
+        <div class="toast align-items-center text-bg-{{ message.tags|default:'primary' }} border-0"
+             role="alert" aria-live="assertive" aria-atomic="true" data-autohide="true" data-bs-delay="6000">
+            <div class="d-flex">
+                <div class="toast-body">
+                    <i class="bi bi-check-circle-fill me-1"></i>{{ message }}
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto"
+                        data-bs-dismiss="toast" aria-label="Закрыть"></button>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+
+<script src="{% static 'vendor/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+<script>
+    document.querySelectorAll('.toast').forEach(function (el) {
+        new bootstrap.Toast(el).show();
+    });
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

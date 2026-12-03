@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+{% load auto_tags %}
+
+{% block title %}{{ car.brand.name }} {{ car.model }} — Автосалон «Драйв Моторс»{% endblock %}
+
+{% block breadcrumbs %}
+<nav aria-label="breadcrumb" class="bg-white border-bottom">
+    <div class="container">
+        <ol class="breadcrumb mb-0 py-2 small">
+            <li class="breadcrumb-item"><a href="{% url 'core:home' %}">Главная</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'cars:car_list' %}">Каталог</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'cars:car_list' %}?brand={{ car.brand_id }}">{{ car.brand.name }}</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ car.model }}</li>
+        </ol>
+    </div>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card shadow-sm overflow-hidden">
+                <div class="car-photo" style="height: 300px;">
+                    <i class="bi bi-car-front-fill" style="font-size: 6rem;"></i>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+                        <div>
+                            <h1 class="h3 mb-1">{{ car.brand.name }} {{ car.model }}</h1>
+                            <p class="text-muted mb-0">
+                                {{ car.year }} · {{ car.color }} · VIN <code>{{ car.vin }}</code>
+                            </p>
+                        </div>
+                        <div class="text-end">
+                            <div class="fs-3 fw-bold">{{ car.price|currency }}</div>
+                            <span class="badge text-bg-{{ car.status|status_class }}">
+                                {{ car.get_status_display }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <table class="table table-sm spec-table align-middle">
+                        <tbody>
+                            <tr><th>Марка</th><td>{{ car.brand.name }} ({{ car.brand.country }})</td></tr>
+                            <tr><th>Модель</th><td>{{ car.model }}</td></tr>
+                            <tr><th>Год выпуска</th><td>{{ car.year }}</td></tr>
+                            <tr><th>Цвет</th><td>{{ car.color }}</td></tr>
+                            <tr><th>Пробег</th><td>{{ car.mileage|mileage_label }}</td></tr>
+                            <tr><th>VIN</th><td><code>{{ car.vin }}</code></td></tr>
+                            <tr><th>Добавлен в каталог</th><td>{{ car.created_at|date:"d.m.Y H:i" }}</td></tr>
+                        </tbody>
+                    </table>
+
+                    {% if car.description %}
+                        <h2 class="h5 mt-4">Описание</h2>
+                        <p class="text-muted">{{ car.description }}</p>
+                    {% endif %}
+                </div>
+                <div class="card-footer bg-white d-flex flex-wrap gap-2">
+                    <a href="{% url 'cars:car_list' %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left"></i> Назад в каталог
+                    </a>
+                    {% if car.is_available %}
+                        <a href="{% url 'cars:sale_create' %}?car={{ car.pk }}" class="btn btn-danger ms-auto">
+                            <i class="bi bi-cash-coin"></i> Оформить продажу
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <aside class="col-lg-4">
+            {% if sale %}
+                <div class="card border-success shadow-sm mb-4">
+                    <div class="card-header bg-success text-white fw-semibold">
+                        <i class="bi bi-check-circle"></i> Автомобиль продан
+                    </div>
+                    <div class="card-body">
+                        <p class="mb-1 small text-muted">Дата продажи</p>
+                        <p class="mb-3 fw-semibold">{{ sale.date|date:"d.m.Y" }}</p>
+                        <p class="mb-1 small text-muted">Покупатель</p>
+                        <p class="mb-3 fw-semibold">{{ sale.customer.full_name }}</p>
+                        <p class="mb-1 small text-muted">Сумма</p>
+                        <p class="mb-3 fw-semibold text-success">{{ sale.amount|currency }}</p>
+                        <p class="mb-0 small text-muted">Менеджер: {{ sale.manager }}</p>
+                    </div>
+                </div>
+            {% else %}
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-white fw-semibold">
+                        <i class="bi bi-shield-check"></i> Гарантии салона
+                    </div>
+                    <ul class="list-group list-group-flush small">
+                        <li class="list-group-item"><i class="bi bi-check2 text-success"></i> Юридическая чистота</li>
+                        <li class="list-group-item"><i class="bi bi-check2 text-success"></i> Проверка по VIN</li>
+                        <li class="list-group-item"><i class="bi bi-check2 text-success"></i> Тест-драйв перед покупкой</li>
+                    </ul>
+                </div>
+            {% endif %}
+
+            {% if similar_cars %}
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-white fw-semibold">
+                        <i class="bi bi-grid"></i> Похожие автомобили
+                    </div>
+                    <ul class="list-group list-group-flush">
+                        {% for item in similar_cars %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <a href="{% url 'cars:car_detail' item.pk %}" class="text-decoration-none">
+                                    {{ item.model }} ({{ item.year }})
+                                </a>
+                                <span class="small text-muted">{{ item.price|currency }}</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+
+            {% show_popular_cars 3 %}
+        </aside>
+    </div>
+</div>
+{% endblock %}
