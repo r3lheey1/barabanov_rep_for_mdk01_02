@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+{% load auto_tags %}
+
+{% block title %}Редактирование — {{ car.brand.name }} {{ car.model }}{% endblock %}
+
+{% block breadcrumbs %}
+<nav aria-label="breadcrumb" class="bg-white border-bottom">
+    <div class="container">
+        <ol class="breadcrumb mb-0 py-2 small">
+            <li class="breadcrumb-item"><a href="{% url 'core:home' %}">Главная</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'cars:car_list' %}">Каталог</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'cars:car_detail' car.pk %}">{{ car.brand.name }} {{ car.model }}</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Редактирование</li>
+        </ol>
+    </div>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h1 class="h5 mb-0">
+                        <i class="bi bi-pencil-square"></i>
+                        Редактирование: {{ car.brand.name }} {{ car.model }}
+                    </h1>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted small">
+                        Поля, отмеченные <span class="text-danger">*</span>, обязательны.
+                        Изменения проверяются кросс-полевыми правилами и сохраняются
+                        только после успешной валидации.
+                    </p>
+
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger">
+                                <i class="bi bi-exclamation-triangle"></i>
+                                {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+                            </div>
+                        {% endif %}
+
+                        <div class="row g-3">
+                            {% for field in form %}
+                                <div class="{% if field.name == 'description' %}col-12{% else %}col-md-6{% endif %}">
+                                    <label for="{{ field.id_for_label }}" class="form-label">
+                                        {{ field.label }}
+                                        {% if field.field.required %}<span class="text-danger">*</span>{% endif %}
+                                    </label>
+                                    {{ field }}
+                                    {% if field.help_text %}
+                                        <div class="form-text">{{ field.help_text }}</div>
+                                    {% endif %}
+                                    {% for error in field.errors %}
+                                        <div class="text-danger small mt-1">
+                                            <i class="bi bi-x-circle"></i> {{ error }}
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-2 mt-4">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check2-circle"></i> Сохранить
+                            </button>
+                            <a href="{% url 'cars:car_detail' car.pk %}" class="btn btn-outline-secondary">
+                                Отмена
+                            </a>
+                            <a href="{% url 'cars:car_delete' car.pk %}" class="btn btn-outline-danger ms-auto">
+                                <i class="bi bi-trash3"></i> Удалить
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <aside class="col-lg-4">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white fw-semibold">
+                    <i class="bi bi-info-circle"></i> Правила проверки
+                </div>
+                <ul class="list-group list-group-flush small">
+                    <li class="list-group-item">Год выпуска не может быть меньше года основания марки.</li>
+                    <li class="list-group-item">Статус «Продан» ставится только при наличии продажи.</li>
+                    <li class="list-group-item">Автомобиль с продажей нельзя вернуть в наличие.</li>
+                    <li class="list-group-item">VIN — 17 символов, без букв I, O, Q.</li>
+                </ul>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-header bg-white fw-semibold">
+                    <i class="bi bi-clock-history"></i> Текущие значения
+                </div>
+                <div class="card-body small">
+                    <p class="mb-1"><strong>Текущая цена:</strong> {{ car.price|currency }}</p>
+                    <p class="mb-1"><strong>Статус:</strong> {{ car.get_status_display }}</p>
+                    <p class="mb-0"><strong>Добавлен:</strong> {{ car.created_at|date:"d.m.Y H:i" }}</p>
+                </div>
+            </div>
+        </aside>
+    </div>
+</div>
+{% endblock %}

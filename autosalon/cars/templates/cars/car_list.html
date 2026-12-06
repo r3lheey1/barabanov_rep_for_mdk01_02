@@ -1,0 +1,275 @@
+{% extends 'base.html' %}
+{% load auto_tags %}
+
+{% block title %}Каталог автомобилей — Автосалон «Драйв Моторс»{% endblock %}
+
+{% block breadcrumbs %}
+<nav aria-label="breadcrumb" class="bg-white border-bottom">
+    <div class="container">
+        <ol class="breadcrumb mb-0 py-2 small">
+            <li class="breadcrumb-item"><a href="{% url 'core:home' %}">Главная</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Каталог</li>
+        </ol>
+    </div>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row g-4">
+        <div class="col-lg-9">
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                <div>
+                    <h1 class="h3 mb-1"><i class="bi bi-list-ul"></i> Каталог автомобилей</h1>
+                    <p class="text-muted mb-0">
+                        Найдено: <strong>{{ total_found }}</strong>
+                        {% if has_filters %}(фильтры активны){% endif %}
+                    </p>
+                </div>
+                <a href="{% url 'cars:sale_create' %}" class="btn btn-danger">
+                    <i class="bi bi-cash-coin"></i> Оформить продажу
+                </a>
+            </div>
+
+            <!-- GET-форма фильтрации: поля и ошибки выводит FilterForm -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <form method="get" action="{% url 'cars:car_list' %}" class="row g-3 align-items-end" novalidate>
+                        {% if filter_form.non_field_errors %}
+                            <div class="col-12">
+                                <div class="alert alert-danger py-2 mb-0">
+                                    <i class="bi bi-exclamation-triangle"></i>
+                                    {% for error in filter_form.non_field_errors %}{{ error }}{% endfor %}
+                                </div>
+                            </div>
+                        {% endif %}
+
+                        <div class="col-md-6">
+                            <label for="{{ filter_form.q.id_for_label }}" class="form-label small text-muted mb-1">
+                                {{ filter_form.q.label }}
+                            </label>
+                            {{ filter_form.q }}
+                            {% for error in filter_form.q.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="col-md-3">
+                            <label for="{{ filter_form.brand.id_for_label }}" class="form-label small text-muted mb-1">
+                                {{ filter_form.brand.label }}
+                            </label>
+                            {{ filter_form.brand }}
+                            {% for error in filter_form.brand.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="col-md-3">
+                            <label for="{{ filter_form.status.id_for_label }}" class="form-label small text-muted mb-1">
+                                {{ filter_form.status.label }}
+                            </label>
+                            {{ filter_form.status }}
+                            {% for error in filter_form.status.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="col-md-3">
+                            <label for="{{ filter_form.date_from.id_for_label }}" class="form-label small text-muted mb-1">
+                                {{ filter_form.date_from.label }}
+                            </label>
+                            {{ filter_form.date_from }}
+                            {% for error in filter_form.date_from.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="col-md-3">
+                            <label for="{{ filter_form.date_to.id_for_label }}" class="form-label small text-muted mb-1">
+                                {{ filter_form.date_to.label }}
+                            </label>
+                            {{ filter_form.date_to }}
+                            {% for error in filter_form.date_to.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="col-md-3">
+                            <div class="form-check mb-2">
+                                {{ filter_form.only_available }}
+                                <label class="form-check-label small" for="{{ filter_form.only_available.id_for_label }}">
+                                    {{ filter_form.only_available.label }}
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3 d-flex gap-2">
+                            <button type="submit" class="btn btn-primary flex-grow-1">
+                                <i class="bi bi-funnel"></i> Найти
+                            </button>
+                            {% if has_filters %}
+                                <a href="{% url 'cars:car_list' %}" class="btn btn-outline-secondary"
+                                   title="Сбросить фильтры"><i class="bi bi-x-lg"></i></a>
+                            {% endif %}
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Карточки автомобилей -->
+            <div class="row g-3">
+                {% for car in cars %}
+                    <div class="col-sm-6 col-xl-4">
+                        <div class="card car-card h-100">
+                            <div class="car-photo"><i class="bi bi-car-front-fill"></i></div>
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start mb-1">
+                                    <h5 class="card-title mb-0">
+                                        {{ car.brand.name }} {{ car.model }}
+                                    </h5>
+                                    <span class="badge text-bg-{{ car.status|status_class }}">
+                                        {{ car.get_status_display }}
+                                    </span>
+                                </div>
+                                <p class="text-muted small mb-2">
+                                    {{ car.year }} · {{ car.color }} · {{ car.mileage|mileage_label }}
+                                </p>
+                                <p class="fw-bold fs-5 mb-0">{{ car.price|currency }}</p>
+                            </div>
+                            <div class="card-footer bg-white">
+                                <div class="d-flex justify-content-between align-items-center gap-2">
+                                    <div class="btn-group btn-group-sm" role="group" aria-label="Действия с автомобилем">
+                                        <button type="button" class="btn btn-outline-secondary"
+                                                data-bs-toggle="modal" data-bs-target="#quickView{{ car.pk }}"
+                                                title="Быстрый просмотр">
+                                            <i class="bi bi-eye"></i>
+                                        </button>
+                                        <a href="{% url 'cars:car_update' car.pk %}"
+                                           class="btn btn-outline-secondary" title="Редактировать">
+                                            <i class="bi bi-pencil-square"></i>
+                                        </a>
+                                        <a href="{% url 'cars:car_delete' car.pk %}"
+                                           class="btn btn-outline-danger" title="Удалить">
+                                            <i class="bi bi-trash3"></i>
+                                        </a>
+                                    </div>
+                                    <a href="{% url 'cars:car_detail' car.pk %}" class="btn btn-primary btn-sm">
+                                        Подробнее <i class="bi bi-arrow-right"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Модальное окно быстрого просмотра -->
+                    <div class="modal fade" id="quickView{{ car.pk }}" tabindex="-1"
+                         aria-labelledby="quickViewLabel{{ car.pk }}" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered">
+                            <div class="modal-content">
+                                <div class="modal-header bg-dark text-white">
+                                    <h5 class="modal-title" id="quickViewLabel{{ car.pk }}">
+                                        {{ car.brand.name }} {{ car.model }}
+                                    </h5>
+                                    <button type="button" class="btn-close btn-close-white"
+                                            data-bs-dismiss="modal" aria-label="Закрыть"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <p class="mb-1"><strong>Год:</strong> {{ car.year }}</p>
+                                    <p class="mb-1"><strong>Цвет:</strong> {{ car.color }}</p>
+                                    <p class="mb-1"><strong>Пробег:</strong> {{ car.mileage|mileage_label }}</p>
+                                    <p class="mb-1"><strong>VIN:</strong> <code>{{ car.vin }}</code></p>
+                                    <p class="mb-1"><strong>Цена:</strong> {{ car.price|currency }}</p>
+                                    <p class="mb-1">
+                                        <strong>Статус:</strong>
+                                        <span class="badge text-bg-{{ car.status|status_class }}">
+                                            {{ car.get_status_display }}
+                                        </span>
+                                    </p>
+                                    {% if car.description %}
+                                        <hr>
+                                        <p class="mb-0 small text-muted">{{ car.description }}</p>
+                                    {% endif %}
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-outline-secondary"
+                                            data-bs-dismiss="modal">Закрыть</button>
+                                    <a href="{% url 'cars:car_detail' car.pk %}" class="btn btn-primary">
+                                        Открыть карточку
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="col-12">
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle"></i>
+                            По заданным условиям ничего не найдено.
+                            {% if has_filters %}
+                                <a href="{% url 'cars:car_list' %}" class="alert-link">Сбросить фильтры</a>.
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <!-- Пагинация с сохранением фильтров -->
+            {% if is_paginated %}
+                <nav class="mt-4" aria-label="Навигация по страницам">
+                    <ul class="pagination justify-content-center">
+                        {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if querystring %}&{{ querystring }}{% endif %}">
+                                    <i class="bi bi-chevron-left"></i>
+                                </a>
+                            </li>
+                        {% else %}
+                            <li class="page-item disabled"><span class="page-link"><i class="bi bi-chevron-left"></i></span></li>
+                        {% endif %}
+
+                        {% for num in paginator.page_range %}
+                            {% if num == page_obj.number %}
+                                <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ num }}{% if querystring %}&{{ querystring }}{% endif %}">{{ num }}</a>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+
+                        {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if querystring %}&{{ querystring }}{% endif %}">
+                                    <i class="bi bi-chevron-right"></i>
+                                </a>
+                            </li>
+                        {% else %}
+                            <li class="page-item disabled"><span class="page-link"><i class="bi bi-chevron-right"></i></span></li>
+                        {% endif %}
+                    </ul>
+                    <p class="text-center text-muted small">
+                        Страница {{ page_obj.number }} из {{ paginator.num_pages }}
+                    </p>
+                </nav>
+            {% endif %}
+        </div>
+
+        <!-- Правая колонка -->
+        <aside class="col-lg-3">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white fw-semibold">
+                    <i class="bi bi-speedometer2"></i> Всего в базе
+                </div>
+                <div class="card-body">
+                    <p class="mb-1 small text-muted">Автомобилей</p>
+                    <p class="kpi-value mb-0">{% total_cars %}</p>
+                    <hr>
+                    <p class="mb-1 small text-muted">Продаж оформлено</p>
+                    <p class="kpi-value mb-0">{% total_sales %}</p>
+                </div>
+            </div>
+            {% show_popular_cars 4 %}
+        </aside>
+    </div>
+</div>
+{% endblock %}

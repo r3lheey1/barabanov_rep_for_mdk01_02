@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+
+{% block title %}Оформление продажи — Автосалон «Драйв Моторс»{% endblock %}
+
+{% block breadcrumbs %}
+<nav aria-label="breadcrumb" class="bg-white border-bottom">
+    <div class="container">
+        <ol class="breadcrumb mb-0 py-2 small">
+            <li class="breadcrumb-item"><a href="{% url 'core:home' %}">Главная</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'cars:car_list' %}">Каталог</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Оформление продажи</li>
+        </ol>
+    </div>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center g-4">
+        <div class="col-lg-7">
+            <div class="card shadow-sm">
+                <div class="card-header bg-danger text-white">
+                    <h1 class="h4 mb-0"><i class="bi bi-cash-coin"></i> Оформление продажи</h1>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted small">
+                        Поля, отмеченные <span class="text-danger">*</span>, обязательны.
+                        После успешного сохранения автомобиль получает статус «Продан»,
+                        а вы возвращаетесь на его карточку.
+                    </p>
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            <label for="{{ form.car.id_for_label }}" class="form-label">
+                                {{ form.car.label }} <span class="text-danger">*</span>
+                            </label>
+                            {{ form.car }}
+                            {% for error in form.car.errors %}
+                                <div class="invalid-feedback d-block">{{ error }}</div>
+                            {% endfor %}
+                            <div class="form-text">{{ form.car.help_text }}</div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.customer.id_for_label }}" class="form-label">
+                                    {{ form.customer.label }} <span class="text-danger">*</span>
+                                </label>
+                                {{ form.customer }}
+                                {% for error in form.customer.errors %}
+                                    <div class="invalid-feedback d-block">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.manager.id_for_label }}" class="form-label">
+                                    {{ form.manager.label }} <span class="text-danger">*</span>
+                                </label>
+                                {{ form.manager }}
+                                {% for error in form.manager.errors %}
+                                    <div class="invalid-feedback d-block">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.date.id_for_label }}" class="form-label">
+                                    {{ form.date.label }} <span class="text-danger">*</span>
+                                </label>
+                                {{ form.date }}
+                                {% for error in form.date.errors %}
+                                    <div class="invalid-feedback d-block">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.amount.id_for_label }}" class="form-label">
+                                    {{ form.amount.label }} <span class="text-danger">*</span>
+                                </label>
+                                {{ form.amount }}
+                                {% for error in form.amount.errors %}
+                                    <div class="invalid-feedback d-block">{{ error }}</div>
+                                {% endfor %}
+                                <div class="form-text">{{ form.amount.help_text }}</div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-danger">
+                                <i class="bi bi-check-circle"></i> Оформить продажу
+                            </button>
+                            <a href="{% url 'cars:car_list' %}" class="btn btn-outline-secondary">Отмена</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white fw-semibold">
+                    <i class="bi bi-info-circle"></i> Правила оформления
+                </div>
+                <ul class="list-group list-group-flush small">
+                    <li class="list-group-item">В списке только автомобили со статусом «В наличии».</li>
+                    <li class="list-group-item">Один автомобиль можно продать один раз (связь 1:1).</li>
+                    <li class="list-group-item">Дата продажи не может быть в будущем.</li>
+                    <li class="list-group-item">Сумма должна быть больше нуля.</li>
+                </ul>
+            </div>
+
+            <div class="alert alert-secondary small mb-0">
+                <i class="bi bi-person-plus"></i>
+                Нет нужного клиента? Добавьте его в
+                <a href="/admin/cars/customer/add/" class="alert-link">админ-панели</a>,
+                затем вернитесь на эту страницу.
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{{ car_prices|json_script:"car-prices" }}
+<script>
+    (function () {
+        var prices = JSON.parse(document.getElementById('car-prices').textContent);
+        var carSelect = document.getElementById('id_car');
+        var amountInput = document.getElementById('id_amount');
+        if (!carSelect || !amountInput) return;
+        carSelect.addEventListener('change', function () {
+            var price = prices[carSelect.value];
+            if (price !== undefined) {
+                amountInput.value = Number(price).toFixed(2);
+            }
+        });
+    })();
+</script>
+{% endblock %}

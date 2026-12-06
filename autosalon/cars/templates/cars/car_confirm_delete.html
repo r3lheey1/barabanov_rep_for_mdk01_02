@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% load auto_tags %}
+
+{% block title %}Удаление — {{ car.brand.name }} {{ car.model }}{% endblock %}
+
+{% block breadcrumbs %}
+<nav aria-label="breadcrumb" class="bg-white border-bottom">
+    <div class="container">
+        <ol class="breadcrumb mb-0 py-2 small">
+            <li class="breadcrumb-item"><a href="{% url 'core:home' %}">Главная</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'cars:car_list' %}">Каталог</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'cars:car_detail' car.pk %}">{{ car.brand.name }} {{ car.model }}</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Удаление</li>
+        </ol>
+    </div>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="card border-danger shadow-sm">
+                <div class="card-header bg-danger text-white">
+                    <h1 class="h5 mb-0"><i class="bi bi-exclamation-triangle"></i> Удаление автомобиля</h1>
+                </div>
+                <div class="card-body">
+                    <p class="mb-3">
+                        Вы действительно хотите удалить автомобиль
+                        <strong>«{{ car.brand.name }} {{ car.model }}»</strong>
+                        ({{ car.year }}, VIN <code>{{ car.vin }}</code>)?
+                    </p>
+
+                    <table class="table table-sm spec-table mb-4">
+                        <tbody>
+                            <tr><th>Цена</th><td>{{ car.price|currency }}</td></tr>
+                            <tr><th>Статус</th><td>{{ car.get_status_display }}</td></tr>
+                            <tr><th>Добавлен</th><td>{{ car.created_at|date:"d.m.Y H:i" }}</td></tr>
+                        </tbody>
+                    </table>
+
+                    {% if car.sale %}
+                        <div class="alert alert-warning mb-4">
+                            <i class="bi bi-shield-exclamation"></i>
+                            По этому автомобилю оформлена продажа
+                            ({{ car.sale.customer.full_name }}, {{ car.sale.date|date:"d.m.Y" }}).
+                            Удаление будет отклонено, чтобы сохранить историю продаж.
+                        </div>
+                    {% else %}
+                        <div class="alert alert-secondary mb-4">
+                            <i class="bi bi-info-circle"></i>
+                            Действие необратимо: запись будет удалена из базы данных.
+                        </div>
+                    {% endif %}
+
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="submit" class="btn btn-danger">
+                                <i class="bi bi-trash3"></i> Удалить
+                            </button>
+                            <a href="{% url 'cars:car_detail' car.pk %}" class="btn btn-outline-secondary">
+                                Отмена
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
